@@ -1,0 +1,44 @@
+# Build
+target/
+build/
+out/
+*.class
+*.jar
+*.war
+
+# IDE — Eclipse
+.classpath
+.project
+.settings/
+.factorypath
+.apt_generated/
+
+# IDE — IntelliJ
+.idea/
+*.iml
+
+# IDE — VS Code
+.vscode/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+logs/
+
+# Env
+.env
+.env.local
+*.env
+
+# Node (futuro projeto de testes)
+node_modules/
+playwright-report/
+test-results/
+allure-results/
+allure-report/
+
+# Docker volumes locais
+mysql-data/
