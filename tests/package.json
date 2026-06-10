@@ -1,0 +1,29 @@
+{
+  "name": "midas-tests",
+  "version": "0.2.0",
+  "private": true,
+  "description": "Suite de testes API + integracao da Midas API (Playwright + TypeScript + MySQL2).",
+  "scripts": {
+    "test": "playwright test",
+    "test:headed": "playwright test --headed",
+    "test:debug": "playwright test --debug",
+    "test:report": "playwright show-report",
+    "test:list": "playwright test --list",
+    "wait:api": "node ./scripts/wait-for-api.js",
+    "tsc": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.49.0",
+    "@types/node": "^22.10.0",
+    "allure-playwright": "^3.0.7",
+    "dotenv": "^16.4.5",
+    "typescript": "^5.7.2"
+  },
+  "dependencies": {
+    "axios": "^1.7.7",
+    "mysql2": "^3.11.5"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
