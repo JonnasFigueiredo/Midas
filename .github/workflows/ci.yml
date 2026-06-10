@@ -1,0 +1,98 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  test:
+    name: Build + testes contra ambiente Docker
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Subir ambiente (api + MySQL via docker compose)
+        run: docker compose up -d --build
+
+      - name: Setup Node 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: tests/package-lock.json
+
+      - name: Instalar dependencias da suite
+        working-directory: tests
+        run: npm ci
+
+      - name: Validar compilacao TypeScript
+        working-directory: tests
+        run: npm run tsc
+
+      - name: Aguardar API ficar saudavel
+        working-directory: tests
+        run: npm run wait:api
+
+      - name: Rodar suite de testes (API + integracao + SQL)
+        working-directory: tests
+        run: npm test
+
+      - name: Logs dos containers (apenas em falha)
+        if: failure()
+        run: docker compose logs
+
+      - name: Publicar relatorio Playwright (HTML)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report
+          path: tests/playwright-report
+          retention-days: 15
+
+      - name: Publicar resultados Allure
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: allure-results
+          path: tests/allure-results
+          retention-days: 15
+
+      - name: Derrubar ambiente
+        if: always()
+        run: docker compose down -v
+
+  publish-report:
+    name: Publicar relatorio no GitHub Pages
+    needs: test
+    # Publica o relatorio mesmo quando ha testes falhando — transparencia e parte do papel de QE.
+    # continue-on-error evita que o pipeline fique vermelho caso o Pages ainda nao esteja habilitado.
+    if: always() && github.ref == 'refs/heads/main'
+    continue-on-error: true
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Baixar relatorio Playwright
+        uses: actions/download-artifact@v4
+        with:
+          name: playwright-report
+          path: playwright-report
+
+      - name: Preparar artifact do Pages
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: playwright-report
+
+      - name: Deploy no GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
