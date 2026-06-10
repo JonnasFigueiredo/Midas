@@ -1,0 +1,241 @@
+{
+  "info": {
+    "_postman_id": "midas-collection-v0-2-0",
+    "name": "Midas API",
+    "description": "Colecao para a Midas API — servico financeiro containerizado (Spring Boot + MySQL no Docker). Use o environment 'Midas (local)'.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Health",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": { "raw": "{{baseUrl}}/actuator/health", "host": ["{{baseUrl}}"], "path": ["actuator", "health"] }
+      }
+    },
+    {
+      "name": "Accounts",
+      "item": [
+        {
+          "name": "List accounts (top=5,skip=0)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/Accounts?$top=5&$skip=0",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "Accounts"],
+              "query": [
+                { "key": "$top", "value": "5" },
+                { "key": "$skip", "value": "0" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "List ACTIVE accounts",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/Accounts?status=ACTIVE",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "Accounts"],
+              "query": [ { "key": "status", "value": "ACTIVE" } ]
+            }
+          }
+        },
+        {
+          "name": "Get account 100001 (salva ETag em variavel)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const etag = pm.response.headers.get('ETag');",
+                  "if (etag) pm.environment.set('account100001_etag', etag);",
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('ETag presente', () => pm.expect(etag).to.be.a('string'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": { "raw": "{{baseUrl}}/api/v1/Accounts/100001", "host": ["{{baseUrl}}"], "path": ["api", "v1", "Accounts", "100001"] }
+          }
+        },
+        {
+          "name": "Get account 999999 (404 SAP-style)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": { "raw": "{{baseUrl}}/api/v1/Accounts/999999", "host": ["{{baseUrl}}"], "path": ["api", "v1", "Accounts", "999999"] }
+          }
+        },
+        {
+          "name": "Create account 200001",
+          "request": {
+            "method": "POST",
+            "header": [ { "key": "Content-Type", "value": "application/json" } ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"accountNumber\": \"200001\",\n  \"holderName\": \"Helena Martins\",\n  \"currency\": \"BRL\",\n  \"initialBalance\": 1000.00\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/api/v1/Accounts", "host": ["{{baseUrl}}"], "path": ["api", "v1", "Accounts"] }
+          }
+        },
+        {
+          "name": "Create account (409 — duplicada)",
+          "request": {
+            "method": "POST",
+            "header": [ { "key": "Content-Type", "value": "application/json" } ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"accountNumber\": \"100001\",\n  \"holderName\": \"Duplicada\",\n  \"currency\": \"BRL\",\n  \"initialBalance\": 0.00\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/api/v1/Accounts", "host": ["{{baseUrl}}"], "path": ["api", "v1", "Accounts"] }
+          }
+        },
+        {
+          "name": "PATCH account 100001 (usa ETag salvo)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "If-Match", "value": "{{account100001_etag}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"holderName\": \"Ana Beatriz Souza Silva\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/api/v1/Accounts/100001", "host": ["{{baseUrl}}"], "path": ["api", "v1", "Accounts", "100001"] }
+          }
+        },
+        {
+          "name": "PATCH account 100001 (428 sem If-Match)",
+          "request": {
+            "method": "PATCH",
+            "header": [ { "key": "Content-Type", "value": "application/json" } ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"holderName\": \"Sem If-Match\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/api/v1/Accounts/100001", "host": ["{{baseUrl}}"], "path": ["api", "v1", "Accounts", "100001"] }
+          }
+        },
+        {
+          "name": "PATCH account 100001 (412 ETag stale)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "If-Match", "value": "\"v999\"" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"BLOCKED\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/api/v1/Accounts/100001", "host": ["{{baseUrl}}"], "path": ["api", "v1", "Accounts", "100001"] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Transactions",
+      "item": [
+        {
+          "name": "CREDIT 500 BRL em 100001",
+          "request": {
+            "method": "POST",
+            "header": [ { "key": "Content-Type", "value": "application/json" } ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"type\": \"CREDIT\",\n  \"accountNumber\": \"100001\",\n  \"amount\": 500.00,\n  \"currency\": \"BRL\",\n  \"description\": \"Deposito teste\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/api/v1/Transactions", "host": ["{{baseUrl}}"], "path": ["api", "v1", "Transactions"] }
+          }
+        },
+        {
+          "name": "DEBIT 100 BRL em 100001",
+          "request": {
+            "method": "POST",
+            "header": [ { "key": "Content-Type", "value": "application/json" } ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"type\": \"DEBIT\",\n  \"accountNumber\": \"100001\",\n  \"amount\": 100.00,\n  \"currency\": \"BRL\",\n  \"description\": \"Saque teste\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/api/v1/Transactions", "host": ["{{baseUrl}}"], "path": ["api", "v1", "Transactions"] }
+          }
+        },
+        {
+          "name": "TRANSFER 200 BRL 100001 -> 100002",
+          "request": {
+            "method": "POST",
+            "header": [ { "key": "Content-Type", "value": "application/json" } ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"type\": \"TRANSFER\",\n  \"accountNumber\": \"100001\",\n  \"counterpartyAccountNumber\": \"100002\",\n  \"amount\": 200.00,\n  \"currency\": \"BRL\",\n  \"description\": \"Pagamento\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/api/v1/Transactions", "host": ["{{baseUrl}}"], "path": ["api", "v1", "Transactions"] }
+          }
+        },
+        {
+          "name": "DEBIT acima do saldo (422 INSUFFICIENT_FUNDS)",
+          "request": {
+            "method": "POST",
+            "header": [ { "key": "Content-Type", "value": "application/json" } ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"type\": \"DEBIT\",\n  \"accountNumber\": \"100002\",\n  \"amount\": 99999999.00,\n  \"currency\": \"BRL\",\n  \"description\": \"Tentativa\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/api/v1/Transactions", "host": ["{{baseUrl}}"], "path": ["api", "v1", "Transactions"] }
+          }
+        },
+        {
+          "name": "Operacao em conta BLOCKED (422)",
+          "request": {
+            "method": "POST",
+            "header": [ { "key": "Content-Type", "value": "application/json" } ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"type\": \"CREDIT\",\n  \"accountNumber\": \"100004\",\n  \"amount\": 50.00,\n  \"currency\": \"BRL\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/api/v1/Transactions", "host": ["{{baseUrl}}"], "path": ["api", "v1", "Transactions"] }
+          }
+        },
+        {
+          "name": "TRANSFER moedas diferentes (422 CURRENCY_MISMATCH)",
+          "request": {
+            "method": "POST",
+            "header": [ { "key": "Content-Type", "value": "application/json" } ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"type\": \"TRANSFER\",\n  \"accountNumber\": \"100001\",\n  \"counterpartyAccountNumber\": \"100005\",\n  \"amount\": 10.00,\n  \"currency\": \"BRL\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/api/v1/Transactions", "host": ["{{baseUrl}}"], "path": ["api", "v1", "Transactions"] }
+          }
+        },
+        {
+          "name": "Extrato de 100001 (top=10)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/Accounts/100001/Transactions?$top=10&$skip=0",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "Accounts", "100001", "Transactions"],
+              "query": [
+                { "key": "$top", "value": "10" },
+                { "key": "$skip", "value": "0" }
+              ]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}
