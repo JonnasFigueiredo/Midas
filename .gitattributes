@@ -1,0 +1,28 @@
+# Normalizacao de fim de linha: repo sempre LF, checkout conforme o SO
+* text=auto
+
+# Codigo e config: LF
+*.java text
+*.ts text
+*.js text
+*.json text
+*.yml text
+*.yaml text
+*.sql text
+*.md text
+*.xml text
+Dockerfile text
+
+# Scripts Windows: CRLF
+*.bat text eol=crlf
+*.cmd text eol=crlf
+*.ps1 text eol=crlf
+
+# Scripts Unix: LF
+*.sh text eol=lf
+
+# Binarios
+*.png binary
+*.jpg binary
+*.gif binary
+*.jar binary
