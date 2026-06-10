@@ -2,6 +2,8 @@
 
 [![CI](https://github.com/JonnasFigueiredo/Midas/actions/workflows/ci.yml/badge.svg)](https://github.com/JonnasFigueiredo/Midas/actions/workflows/ci.yml)
 
+🇧🇷 Português (este documento) · [🇺🇸 English](README.en.md)
+
 API de servicos financeiros (contas e transacoes) totalmente containerizada, construida para demonstrar uma stack de **Quality Engineering** moderna: Spring Boot + MySQL no Docker, testes API/integracao contra ambiente conteinerizado, validacao de dados via SQL e CI no GitHub Actions.
 
 > Projeto de portfolio do papel **Quality Engineer / SDET**. Foco em containerizacao, integracao e automacao ponta a ponta.
@@ -86,7 +88,7 @@ Midas/
 │   ├── specs/
 │   │   ├── accounts/             # list, get, create, update (ETag/412/428)
 │   │   ├── transactions/         # debit/credit, transfer, extrato, errors
-│   │   └── integration/          # invariantes-contabeis.spec.ts (SQL)
+│   │   └── integration/          # invariantes contabeis (SQL) + concorrencia (corridas)
 │   └── README.md
 ├── postman/                      # Colecao + environment
 │   ├── Midas.postman_collection.json
@@ -247,8 +249,6 @@ Seed inicial: 7 contas (V2) + 11 linhas de transacoes (V4) cobrindo todos os cen
 
 ---
 
-## Postman
-
 ## Suite de testes (`tests/`)
 
 Projeto separado, Playwright + TypeScript + axios + mysql2. Cobre:
@@ -279,7 +279,7 @@ O workflow [.github/workflows/ci.yml](.github/workflows/ci.yml) roda em todo pus
 1. `docker compose up -d --build` — builda a imagem da API e sobe api + MySQL
 2. `npm ci` + `npm run tsc` — instala a suite e valida a compilacao TypeScript
 3. `npm run wait:api` — aguarda o `/actuator/health` responder `UP` (timeout 90s)
-4. `npm test` — 42 testes em paralelo contra o ambiente containerizado
+4. `npm test` — 45 testes em paralelo contra o ambiente containerizado
 5. Publica `playwright-report/` (HTML) e `allure-results/` como artifacts
 6. Em falha, despeja `docker compose logs` no log do job
 7. Em push na `main`, publica o relatorio Playwright no **GitHub Pages**: [jonnasfigueiredo.github.io/Midas](https://jonnasfigueiredo.github.io/Midas/)
@@ -306,7 +306,7 @@ A colecao `postman/Midas.postman_collection.json` cobre os casos: lista, detalhe
 
 - [x] **Iteracao 1** — Backend minimo + Docker + MySQL + Flyway + envelope SAP-style
 - [x] **Iteracao 2** — POST/PATCH Accounts, dominio Transactions (debito/credito/transferencia atomica), ETag, codigos 409/412/422/428, colecao Postman
-- [x] **Iteracao 3** — Suite de testes Playwright+TS contra container + validacao SQL (42 testes cobrindo Accounts, Transactions e invariantes contabeis globais)
+- [x] **Iteracao 3** — Suite de testes Playwright+TS contra container + validacao SQL (45 testes cobrindo Accounts, Transactions, invariantes contabeis e concorrencia)
 - [x] **Iteracao 4** — CI GitHub Actions: compose up -> healthcheck -> suite completa -> artifacts (Playwright HTML + Allure results)
 - [x] **Iteracao 5** — Testes de concorrencia (optimistic locking sob corrida), handler 409 CONCURRENT_MODIFICATION, diagrama de arquitetura, LICENSE, Dependabot, README final
 
