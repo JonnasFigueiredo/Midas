@@ -30,9 +30,9 @@ A suite valida o sistema por **dois caminhos independentes**: o contrato HTTP da
 
 ---
 
-## O que este projeto demonstra (para recrutadores)
+## Destaques tecnicos
 
-| Competencia | Onde esta |
+| Destaque | Onde esta |
 |---|---|
 | **Containerizacao** | Dockerfile multi-stage (Maven build → JRE Alpine non-root), compose com healthchecks encadeados (`depends_on: service_healthy`) |
 | **Gestao de schema** | Flyway com 4 migrations versionadas (schema + seeds) |

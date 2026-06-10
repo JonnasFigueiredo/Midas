@@ -30,9 +30,9 @@ The suite validates the system through **two independent paths**: the API's HTTP
 
 ---
 
-## What this project demonstrates (for recruiters)
+## Technical highlights
 
-| Skill | Where to find it |
+| Highlight | Where to find it |
 |---|---|
 | **Containerization** | Multi-stage Dockerfile (Maven build → non-root JRE Alpine), compose with chained healthchecks (`depends_on: service_healthy`) |
 | **Schema management** | Flyway with 4 versioned migrations (schema + seeds) |

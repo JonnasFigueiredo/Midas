@@ -2,7 +2,7 @@
 
 Suíte de testes da Midas API construida em **Playwright + TypeScript**, com chamadas HTTP via `axios` e **validações SQL diretas** no MySQL conteinerizado.
 
-> Esta suíte ataca o serviço rodando em `docker compose up` (raiz do repo) — não tem mock nem stub. Cobre o caminho do recrutador: API + persistência + invariantes contabeis.
+> Esta suíte ataca o serviço rodando em `docker compose up` (raiz do repo) — não tem mock nem stub. Valida o sistema inteiro: API + persistência + invariantes contábeis.
 
 ---
 
