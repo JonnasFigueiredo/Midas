@@ -89,7 +89,7 @@ jobs:
           path: playwright-report
 
       - name: Preparar artifact do Pages
-        uses: actions/upload-pages-artifact@v3
+        uses: actions/upload-pages-artifact@v5
         with:
           path: playwright-report
 
