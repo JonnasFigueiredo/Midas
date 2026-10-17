@@ -3,6 +3,13 @@
 Todas as mudancas notaveis deste projeto sao documentadas aqui.
 Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). Cada versao corresponde a uma iteracao do roadmap.
 
+## [Unreleased]
+
+### Corrigido
+- API e pacote interno de testes alinhados à versão de produto 0.5.0.
+- CI verifica a consistência de versão; falhas na publicação do relatório ficam visíveis.
+- Healthcheck do MySQL usa TCP para não liberar a API durante a inicialização temporária via socket local.
+
 ## [0.5.0] — 2026-06-09
 
 ### Adicionado

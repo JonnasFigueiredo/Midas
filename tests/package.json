@@ -1,6 +1,6 @@
 {
   "name": "midas-tests",
-  "version": "0.2.0",
+  "version": "0.5.0",
   "private": true,
   "description": "Suite de testes API + integracao da Midas API (Playwright + TypeScript + MySQL2).",
   "scripts": {

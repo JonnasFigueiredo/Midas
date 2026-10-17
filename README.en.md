@@ -315,3 +315,5 @@ The `postman/Midas.postman_collection.json` collection covers: list, detail, cre
 ## License
 
 MIT
+
+[Versioning and release validation](docs/RELEASING.md)

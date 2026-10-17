@@ -20,12 +20,15 @@ jobs:
       - name: Subir ambiente (api + MySQL via docker compose)
         run: docker compose up -d --build
 
-      - name: Setup Node 20
+      - name: Setup Node 24
         uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 24
           cache: npm
           cache-dependency-path: tests/package-lock.json
+
+      - name: Check product version
+        run: node scripts/check-version.mjs
 
       - name: Instalar dependencias da suite
         working-directory: tests
@@ -71,9 +74,7 @@ jobs:
     name: Publicar relatorio no GitHub Pages
     needs: test
     # Publica o relatorio mesmo quando ha testes falhando — transparencia e parte do papel de QE.
-    # continue-on-error evita que o pipeline fique vermelho caso o Pages ainda nao esteja habilitado.
-    if: always() && github.ref == 'refs/heads/main'
-    continue-on-error: true
+    if: always() && needs.test.result != 'cancelled' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     permissions:
       pages: write

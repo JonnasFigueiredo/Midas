@@ -13,7 +13,7 @@
 
     <groupId>com.midas</groupId>
     <artifactId>midas-api</artifactId>
-    <version>0.1.0</version>
+    <version>0.5.0</version>
     <name>midas-api</name>
     <description>Midas — API de servicos financeiros (contas e transacoes)</description>
 

@@ -315,3 +315,5 @@ A colecao `postman/Midas.postman_collection.json` cobre os casos: lista, detalhe
 ## Licenca
 
 MIT
+
+[Versões e validação de releases](docs/RELEASING.md)
