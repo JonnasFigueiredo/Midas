@@ -90,7 +90,7 @@ jobs:
           path: playwright-report
 
       - name: Preparar artifact do Pages
-        uses: actions/upload-pages-artifact@v3
+        uses: actions/upload-pages-artifact@v5
         with:
           name: github-pages-${{ github.run_id }}-${{ github.run_attempt }}
           path: playwright-report
